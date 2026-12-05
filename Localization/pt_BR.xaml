@@ -9,26 +9,32 @@
 
     <!-- Seção de Comportamento -->
     <sys:String x:Key="LOCPlayniteHydra_SectionBehavior">Opções de inicialização e sincronização</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_ImportInstalled">Importar jogos instalados</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_ImportUninstalled">Importar jogos não instalados</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_LaunchViaHydraUri">Iniciar jogos pelo Hydra (abre o Hydra em segundo plano para Cloud Save e conquistas)</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_AutoSyncPlaytime">Sincronizar tempo de jogo com o Hydra automaticamente</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_ImportInstalled">Importar jogos instalados</sys:String>
-
-    <sys:String x:Key="LOCPlayniteHydra_ImportUninstalled">Importar jogos não instalados</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_KeepInstalledIfFilesExist">Manter jogos como instalados se os arquivos ainda existirem no disco (mesmo removidos ou desvinculados no Hydra)</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_MarkUninstalledWhenUnlinked">Marcar como não instalado ao desvincular no Hydra (mesmo se os arquivos ainda estiverem no disco)</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_UpdateExistingOnRefresh">Atualizar capas e ícones de jogos já importados ao atualizar a biblioteca</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_BtnRestoreDefaults">Restaurar padrões</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_LinkTroubleshooting">Soluções de problemas</sys:String>
 
-    <!-- Ações de Inicialização e Desinstalação do Jogo -->
+    <!-- Ações de Inicialização, Instalação e Desinstalação do Jogo -->
     <sys:String x:Key="LOCPlayniteHydra_ActionPlay">Jogar</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_ActionPlayViaHydra">Abrir pelo Hydra (Cloud Save e Conquistas)</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_ActionLaunchDirectExe">Abrir executável direto (.exe)</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_ActionInstall">Instalar pelo cliente Hydra</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_ActionUninstall">Desinstalar pelo cliente Hydra</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_ErrorClientNotFound">Instalação do Hydra Launcher não encontrada.</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogInstallTitle">Instalar pelo Hydra</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogInstallMessage">Para instalar &quot;{0}&quot;, baixe o jogo ou selecione o executável dele no Hydra Launcher. O Playnite marcará como instalado automaticamente assim que concluir.</sys:String>
+
+    <sys:String x:Key="LOCPlayniteHydra_DialogInstallMessageRecomp">Para instalar &quot;{0}&quot;, baixe a ROM e instale a &quot;Versão para PC&quot; no Hydra Launcher. O Playnite marcará como instalado automaticamente assim que concluir.</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_DialogUninstallTitle">Desinstalar pelo Hydra</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_DialogUninstallMessage">Para desinstalar &quot;{0}&quot;, remova os arquivos do jogo, remova-o da biblioteca ou clique em &quot;Limpar&quot; no caminho do executável no Hydra. Em jogos Recomp, remova também a versão de PC em Propriedades → Discos.</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_DialogUninstallMessageKeepFiles">Para desinstalar &quot;{0}&quot;, remova os arquivos do jogo no Hydra Launcher (ou apague a pasta manualmente). Em jogos Recomp, remova também a versão de PC em Propriedades → Discos.</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_DialogBtnOpenHydra">Abrir Hydra</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogUninstallMessage">Para desinstalar &quot;{0}&quot;, remova os arquivos do jogo no Hydra Launcher (ou apague a pasta manualmente).</sys:String>
+
+    <sys:String x:Key="LOCPlayniteHydra_DialogUninstallMessageRecomp">Para desinstalar &quot;{0}&quot;, remova os arquivos do jogo no Hydra Launcher e remova também a &quot;Versão para PC&quot; em Propriedades → Discos.</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogUninstallMessageUnlinkAllowed">Para desinstalar &quot;{0}&quot;, remova os arquivos no Hydra Launcher. Como você ativou a opção de desvinculação nas configurações, limpar o executável ou remover o jogo da biblioteca do Hydra também o marcará como não instalado (mantendo os arquivos no disco).</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogBtnOpenHydra">Abrir Hydra</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogBtnOpenFolder">Abrir pasta</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_DialogBtnCancel">Cancelar</sys:String>
 
 </ResourceDictionary>

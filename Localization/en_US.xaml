@@ -9,26 +9,32 @@
 
     <!-- Behavior Section -->
     <sys:String x:Key="LOCPlayniteHydra_SectionBehavior">Launch and sync options</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_ImportInstalled">Import installed games</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_ImportUninstalled">Import not installed games</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_LaunchViaHydraUri">Launch games through Hydra (starts Hydra in the background for Cloud Saves and achievements)</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_AutoSyncPlaytime">Sync playtime with Hydra automatically</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_ImportInstalled">Import installed games</sys:String>
-
-    <sys:String x:Key="LOCPlayniteHydra_ImportUninstalled">Import not installed games</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_KeepInstalledIfFilesExist">Keep games marked as installed if their files still exist on disk (even if removed or unlinked in Hydra)</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_MarkUninstalledWhenUnlinked">Mark as not installed when unlinked in Hydra (even if files still exist on disk)</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_UpdateExistingOnRefresh">Update covers and icons of already imported games on library refresh</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_BtnRestoreDefaults">Restore defaults</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_LinkTroubleshooting">Troubleshooting</sys:String>
 
-    <!-- Game Play & Uninstall Actions -->
+    <!-- Game Play, Install & Uninstall Actions -->
     <sys:String x:Key="LOCPlayniteHydra_ActionPlay">Play</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_ActionPlayViaHydra">Play via Hydra (Cloud Save &amp; Achievements)</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_ActionLaunchDirectExe">Play direct executable (.exe)</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_ActionInstall">Install using Hydra client</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_ActionUninstall">Uninstall using Hydra client</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_ErrorClientNotFound">Hydra Launcher installation not found.</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogInstallTitle">Install via Hydra</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogInstallMessage">To install &quot;{0}&quot;, download the game or select its executable in Hydra Launcher. Playnite will mark it as installed automatically once ready.</sys:String>
+
+    <sys:String x:Key="LOCPlayniteHydra_DialogInstallMessageRecomp">To install &quot;{0}&quot;, download the ROM and install the &quot;PC version&quot; in Hydra Launcher. Playnite will mark it as installed automatically once ready.</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_DialogUninstallTitle">Uninstall via Hydra</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_DialogUninstallMessage">To uninstall &quot;{0}&quot;, remove the game files, remove it from your library, or click &quot;Clear&quot; next to the executable path in Hydra. For Recomp games, also remove the PC version under Properties → Discs.</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_DialogUninstallMessageKeepFiles">To uninstall &quot;{0}&quot;, remove the game files in Hydra Launcher (or delete the folder manually). For Recomp games, also remove the PC version under Properties → Discs.</sys:String>
-    <sys:String x:Key="LOCPlayniteHydra_DialogBtnOpenHydra">Open Hydra</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogUninstallMessage">To uninstall &quot;{0}&quot;, remove the game files in Hydra Launcher (or delete the folder manually).</sys:String>
+
+    <sys:String x:Key="LOCPlayniteHydra_DialogUninstallMessageRecomp">To uninstall &quot;{0}&quot;, remove the game files in Hydra Launcher and also remove the &quot;PC version&quot; under Properties → Discs.</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogUninstallMessageUnlinkAllowed">To uninstall &quot;{0}&quot;, remove the game files in Hydra Launcher. Because you enabled the unlink option in settings, clearing the executable or removing the game from Hydra will also mark it as not installed (keeping the files on disk).</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogBtnOpenHydra">Open Hydra</sys:String>
+    <sys:String x:Key="LOCPlayniteHydra_DialogBtnOpenFolder">Open folder</sys:String>
     <sys:String x:Key="LOCPlayniteHydra_DialogBtnCancel">Cancel</sys:String>
 
 </ResourceDictionary>

@@ -13,9 +13,9 @@ namespace HydraPlaynite.Settings
         private bool launchViaHydraUri = true;
         private bool autoSyncPlaytimeOnStartup = true;
         private bool updateExistingGamesOnRefresh = false;
-        private bool importInstalledGames = true;
+        private bool importInstalledGames = true;
         private bool importUninstalledGames = false;
-        private bool keepInstalledIfFilesExistOnDisk = false;
+        private bool markUninstalledWhenUnlinkedInHydra = false;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -37,22 +37,22 @@ namespace HydraPlaynite.Settings
             set { SetValue(ref updateExistingGamesOnRefresh, value); }
         }
 
-        public bool ImportInstalledGames
-        {
-            get { return importInstalledGames; }
-            set { SetValue(ref importInstalledGames, value); }
-        }
-
+        public bool ImportInstalledGames
+        {
+            get { return importInstalledGames; }
+            set { SetValue(ref importInstalledGames, value); }
+        }
+
         public bool ImportUninstalledGames
         {
             get { return importUninstalledGames; }
             set { SetValue(ref importUninstalledGames, value); }
         }
 
-        public bool KeepInstalledIfFilesExistOnDisk
+        public bool MarkUninstalledWhenUnlinkedInHydra
         {
-            get { return keepInstalledIfFilesExistOnDisk; }
-            set { SetValue(ref keepInstalledIfFilesExistOnDisk, value); }
+            get { return markUninstalledWhenUnlinkedInHydra; }
+            set { SetValue(ref markUninstalledWhenUnlinkedInHydra, value); }
         }
 
         public HydraLibrarySettings()
@@ -84,9 +84,9 @@ namespace HydraPlaynite.Settings
             LaunchViaHydraUri = source.LaunchViaHydraUri;
             AutoSyncPlaytimeOnStartup = source.AutoSyncPlaytimeOnStartup;
             UpdateExistingGamesOnRefresh = source.UpdateExistingGamesOnRefresh;
-            ImportInstalledGames = source.ImportInstalledGames;
+            ImportInstalledGames = source.ImportInstalledGames;
             ImportUninstalledGames = source.ImportUninstalledGames;
-            KeepInstalledIfFilesExistOnDisk = source.KeepInstalledIfFilesExistOnDisk;
+            MarkUninstalledWhenUnlinkedInHydra = source.MarkUninstalledWhenUnlinkedInHydra;
         }
 
         public void BeginEdit()
@@ -109,11 +109,11 @@ namespace HydraPlaynite.Settings
 
             bool syncPlaytimeJustChecked = AutoSyncPlaytimeOnStartup && (editingSnapshot == null || !editingSnapshot.AutoSyncPlaytimeOnStartup);
             bool updateArtworkJustChecked = UpdateExistingGamesOnRefresh && (editingSnapshot == null || !editingSnapshot.UpdateExistingGamesOnRefresh);
-            bool keepInstalledChanged = editingSnapshot == null || editingSnapshot.KeepInstalledIfFilesExistOnDisk != KeepInstalledIfFilesExistOnDisk;
+            bool unlinkSettingChanged = editingSnapshot == null || editingSnapshot.MarkUninstalledWhenUnlinkedInHydra != MarkUninstalledWhenUnlinkedInHydra;
 
             plugin.SavePluginSettings(this);
 
-            if (syncPlaytimeJustChecked || updateArtworkJustChecked || keepInstalledChanged)
+            if (syncPlaytimeJustChecked || updateArtworkJustChecked || unlinkSettingChanged)
             {
                 plugin.ApplySettingsOnSave(forceUpdateArtwork: updateArtworkJustChecked);
             }

@@ -4,6 +4,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HydraLibrary", "HydraLibrary.csproj", "{8F4E3A12-6C9B-4D73-9A21-5B8D7E3F1042}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HydraLibrary.Tests", "Tests\HydraLibrary.Tests.csproj", "{A3E21D4C-9B51-4F82-B103-7C4E9D2A8155}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -14,5 +16,9 @@ Global
 		{8F4E3A12-6C9B-4D73-9A21-5B8D7E3F1042}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8F4E3A12-6C9B-4D73-9A21-5B8D7E3F1042}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8F4E3A12-6C9B-4D73-9A21-5B8D7E3F1042}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3E21D4C-9B51-4F82-B103-7C4E9D2A8155}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3E21D4C-9B51-4F82-B103-7C4E9D2A8155}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3E21D4C-9B51-4F82-B103-7C4E9D2A8155}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3E21D4C-9B51-4F82-B103-7C4E9D2A8155}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

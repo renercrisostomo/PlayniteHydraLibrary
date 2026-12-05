@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Globalization;
+using Playnite.SDK.Models;
 
 namespace HydraPlaynite.Models
 {
@@ -188,6 +189,30 @@ namespace HydraPlaynite.Models
         /// Identifica se o registro possui marcadores de recompilação nativa para PC,
         /// diferenciando-o de ROMs puras executadas apenas via emulador.
         /// </summary>
+
+        /// <summary>
+        /// Identifica rapidamente se um jogo do Playnite corresponde a um port Recomp (sem ler o LevelDB).
+        /// </summary>
+        public static bool IsRecompGame(Game game)
+        {
+            if (game == null)
+                return false;
+
+            if (!string.IsNullOrWhiteSpace(game.InstallDirectory) &&
+                game.InstallDirectory.IndexOf("recompilations", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(game.GameId) &&
+                game.GameId.StartsWith("launchbox:", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
         public static bool HasRecompilationMarker(
             Dictionary<string, string> fields,
             string resolvedExePath = null,

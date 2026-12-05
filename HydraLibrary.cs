@@ -58,13 +58,13 @@ namespace HydraPlaynite
             pluginDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             localizer = new HydraLocalizer(api, pluginDir, logger);
             repository = new HydraRepository(logger);
-            synchronizer = new HydraDatabaseSynchronizer(api, PluginGuid, repository, localizer, logger);
+            synchronizer = new HydraDatabaseSynchronizer(api, PluginGuid, repository, logger);
             settings = new HydraLibrarySettings(this);
 
             Properties = new LibraryPluginProperties
             {
                 HasSettings = true,
-                CanShutdownClient = false
+                CanShutdownClient = true
             };
         }
 
@@ -98,14 +98,31 @@ namespace HydraPlaynite
             }
         }
 
-        public override IEnumerable<UninstallController> GetUninstallActions(GetUninstallActionsArgs args)
+        public override IEnumerable<InstallController> GetInstallActions(GetInstallActionsArgs args)
         {
-            if (args.Game.PluginId != Id)
+            if (args == null || args.Game == null || args.Game.PluginId != Id)
             {
                 yield break;
             }
 
-            yield return new HydraUninstallController(args.Game, repository, new HydraClient(LibraryIcon), localizer, logger, PlayniteApi, keepInstalledIfFilesExistOnDisk: settings.KeepInstalledIfFilesExistOnDisk);
+            yield return new HydraInstallController(args.Game, repository, new HydraClient(LibraryIcon), localizer, logger, PlayniteApi);
+        }
+
+        public override IEnumerable<UninstallController> GetUninstallActions(GetUninstallActionsArgs args)
+        {
+            if (args == null || args.Game == null || args.Game.PluginId != Id)
+            {
+                yield break;
+            }
+
+            yield return new HydraUninstallController(
+                args.Game,
+                repository,
+                new HydraClient(LibraryIcon),
+                localizer,
+                logger,
+                PlayniteApi,
+                markUninstalledWhenUnlinkedInHydra: settings.MarkUninstalledWhenUnlinkedInHydra);
         }
 
         public int ApplySettingsOnSave(bool forceUpdateArtwork)
@@ -139,7 +156,7 @@ namespace HydraPlaynite
 
             if (logger != null)
             {
-                logger.Info(string.Format("PlayniteHydraLibrary v0.9.0: Read {0} Hydra records, imported {1} games into Playnite.", allRecords.Count, importedGames.Count));
+                logger.Info(string.Format("PlayniteHydraLibrary v0.10.0: Read {0} Hydra records, imported {1} games into Playnite.", allRecords.Count, importedGames.Count));
             }
 
             return importedGames;

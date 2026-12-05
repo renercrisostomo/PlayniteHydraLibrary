@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,7 +30,7 @@ namespace HydraPlaynite.Client
         private readonly ILogger logger;
         private readonly IPlayniteAPI api;
         private readonly Func<bool> confirmationPromptOverride;
-        private readonly bool keepInstalledIfFilesExistOnDisk;
+        private readonly bool markUninstalledWhenUnlinkedInHydra;
         private CancellationTokenSource watcherToken;
         private string lastDatabaseSignature;
         private bool lastDatabaseInstalledState = true;
@@ -46,7 +47,7 @@ namespace HydraPlaynite.Client
             ILogger logger = null,
             IPlayniteAPI api = null,
             Func<bool> confirmationPromptOverride = null,
-            bool keepInstalledIfFilesExistOnDisk = false) : base(game)
+            bool markUninstalledWhenUnlinkedInHydra = false) : base(game)
         {
             this.repository = repository;
             this.client = client;
@@ -54,7 +55,7 @@ namespace HydraPlaynite.Client
             this.logger = logger;
             this.api = api;
             this.confirmationPromptOverride = confirmationPromptOverride;
-            this.keepInstalledIfFilesExistOnDisk = keepInstalledIfFilesExistOnDisk;
+            this.markUninstalledWhenUnlinkedInHydra = markUninstalledWhenUnlinkedInHydra;
             Name = GetLocalizedText("LOCPlayniteHydra_ActionUninstall", "Uninstall using Hydra client");
         }
 
@@ -89,13 +90,17 @@ namespace HydraPlaynite.Client
                 return;
             }
 
-            if (client == null || !client.IsInstalled)
+            string installFolder = ResolveExistingInstallFolder();
+            bool hasHydraClient = client != null && client.IsInstalled;
+
+            if (!hasHydraClient && string.IsNullOrEmpty(installFolder))
             {
                 ClearUninstallingState();
                 throw new Exception(GetLocalizedText("LOCPlayniteHydra_ErrorClientNotFound", "Hydra Launcher installation not found."));
             }
 
-            if (!ConfirmOpenHydraForUninstall())
+            int choice = PromptUninstallAction(hasHydraClient, installFolder);
+            if (choice == 0)
             {
                 WasCancelledByUser = true;
                 ClearUninstallingState();
@@ -107,20 +112,40 @@ namespace HydraPlaynite.Client
                 activeUninstallGameIds[Game.Id] = 1;
             }
 
-            Task.Run(() =>
+            if (choice == 2 && !string.IsNullOrEmpty(installFolder))
             {
-                try
+                Task.Run(() =>
                 {
-                    client.Open();
-                }
-                catch (Exception ex)
-                {
-                    if (logger != null)
+                    try
                     {
-                        logger.Warn(ex, "HydraUninstallController: Failed to open Hydra Launcher client.");
+                        Process.Start(new ProcessStartInfo("explorer.exe", "\"" + installFolder + "\"") { UseShellExecute = true });
                     }
-                }
-            });
+                    catch (Exception ex)
+                    {
+                        if (logger != null)
+                        {
+                            logger.Warn(ex, "HydraUninstallController: Failed to open game installation folder.");
+                        }
+                    }
+                });
+            }
+            else if (hasHydraClient)
+            {
+                Task.Run(() =>
+                {
+                    try
+                    {
+                        client.Open();
+                    }
+                    catch (Exception ex)
+                    {
+                        if (logger != null)
+                        {
+                            logger.Warn(ex, "HydraUninstallController: Failed to open Hydra Launcher client.");
+                        }
+                    }
+                });
+            }
 
             StartUninstallWatcher();
         }
@@ -263,14 +288,14 @@ namespace HydraPlaynite.Client
 
                     if (matchingRecord == null || matchingRecord.IsDeleted)
                     {
-                        bool stillInstalled = keepInstalledIfFilesExistOnDisk && IsExecutablePresentOnDisk();
+                        bool stillInstalled = !markUninstalledWhenUnlinkedInHydra && IsExecutablePresentOnDisk();
                         lastDatabaseInstalledState = stillInstalled;
                         return stillInstalled;
                     }
 
                     if (string.IsNullOrWhiteSpace(matchingRecord.ExecutablePath))
                     {
-                        bool stillInstalled = keepInstalledIfFilesExistOnDisk && IsExecutablePresentOnDisk();
+                        bool stillInstalled = !markUninstalledWhenUnlinkedInHydra && IsExecutablePresentOnDisk();
                         if (!stillInstalled)
                         {
                             monitoredExecutablePath = null;
@@ -295,16 +320,37 @@ namespace HydraPlaynite.Client
             return true;
         }
 
-        private bool ConfirmOpenHydraForUninstall()
+        private string ResolveExistingInstallFolder()
+        {
+            if (Game == null)
+                return null;
+
+            if (!string.IsNullOrWhiteSpace(Game.InstallDirectory) && Directory.Exists(Game.InstallDirectory))
+                return Game.InstallDirectory;
+
+            if (!string.IsNullOrWhiteSpace(monitoredExecutablePath) && File.Exists(monitoredExecutablePath))
+            {
+                string dir = Path.GetDirectoryName(monitoredExecutablePath);
+                if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+                    return dir;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Exibe o diálogo de desinstalação. Retorna 0 (Cancelar), 1 (Abrir Hydra) ou 2 (Abrir pasta).
+        /// </summary>
+        private int PromptUninstallAction(bool hasHydraClient, string installFolder)
         {
             if (confirmationPromptOverride != null)
             {
-                return confirmationPromptOverride();
+                return confirmationPromptOverride() ? 1 : 0;
             }
 
             if (api == null || api.Dialogs == null)
             {
-                return true;
+                return hasHydraClient ? 1 : 2;
             }
 
             string gameTitle = Game != null && !string.IsNullOrWhiteSpace(Game.Name)
@@ -315,31 +361,56 @@ namespace HydraPlaynite.Client
                 "LOCPlayniteHydra_DialogUninstallTitle",
                 "Uninstall via Hydra");
 
-            string messageTemplate = keepInstalledIfFilesExistOnDisk
-                ? GetLocalizedText(
-                    "LOCPlayniteHydra_DialogUninstallMessageKeepFiles",
-                    "To uninstall \"{0}\", remove the game files in Hydra Launcher (or delete the folder manually). For Recomp games, also remove the PC version under Properties -> Discs.")
-                : GetLocalizedText(
+            bool isRecomp = HydraGameRecord.IsRecompGame(Game);
+            string messageTemplate;
+            if (markUninstalledWhenUnlinkedInHydra)
+            {
+                messageTemplate = GetLocalizedText(
+                    "LOCPlayniteHydra_DialogUninstallMessageUnlinkAllowed",
+                    "To uninstall \"{0}\", remove the game files in Hydra Launcher. Because you enabled the unlink option in settings, clearing the executable or removing the game from Hydra will also mark it as not installed (keeping the files on disk).");
+            }
+            else if (isRecomp)
+            {
+                messageTemplate = GetLocalizedText(
+                    "LOCPlayniteHydra_DialogUninstallMessageRecomp",
+                    "To uninstall \"{0}\", remove the game files in Hydra Launcher and also remove the \"PC version\" under Properties -> Discs.");
+            }
+            else
+            {
+                messageTemplate = GetLocalizedText(
                     "LOCPlayniteHydra_DialogUninstallMessage",
-                    "To uninstall \"{0}\", remove the game files, remove it from your library, or click \"Clear\" next to the executable path in Hydra. For Recomp games, also remove the PC version under Properties -> Discs.");
+                    "To uninstall \"{0}\", remove the game files in Hydra Launcher (or delete the folder manually).");
+            }
 
             string message = string.Format(messageTemplate, gameTitle);
 
-            MessageBoxOption openHydraOption = new MessageBoxOption(
-                GetLocalizedText("LOCPlayniteHydra_DialogBtnOpenHydra", "Open Hydra"),
-                true,
-                false);
+            List<MessageBoxOption> options = new List<MessageBoxOption>();
+
+            MessageBoxOption openHydraOption = null;
+            if (hasHydraClient)
+            {
+                openHydraOption = new MessageBoxOption(
+                    GetLocalizedText("LOCPlayniteHydra_DialogBtnOpenHydra", "Open Hydra"),
+                    true,
+                    false);
+                options.Add(openHydraOption);
+            }
+
+            MessageBoxOption openFolderOption = null;
+            if (!string.IsNullOrEmpty(installFolder))
+            {
+                openFolderOption = new MessageBoxOption(
+                    GetLocalizedText("LOCPlayniteHydra_DialogBtnOpenFolder", "Open folder"),
+                    !hasHydraClient,
+                    false);
+                options.Add(openFolderOption);
+            }
 
             MessageBoxOption cancelOption = new MessageBoxOption(
                 GetLocalizedText("LOCPlayniteHydra_DialogBtnCancel", "Cancel"),
                 false,
                 true);
-
-            List<MessageBoxOption> options = new List<MessageBoxOption>
-            {
-                openHydraOption,
-                cancelOption
-            };
+            options.Add(cancelOption);
 
             MessageBoxOption selected = api.Dialogs.ShowMessage(
                 message,
@@ -347,9 +418,15 @@ namespace HydraPlaynite.Client
                 MessageBoxImage.Information,
                 options);
 
-            return selected != null && !selected.IsCancel && ReferenceEquals(selected, openHydraOption);
-        }
+            if (selected == null || selected.IsCancel)
+                return 0;
 
+            if (openFolderOption != null && ReferenceEquals(selected, openFolderOption))
+                return 2;
+
+            return 1;
+        }
+
         private void ClearUninstallingState()
         {
             if (Game == null)

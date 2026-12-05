@@ -48,9 +48,54 @@ namespace HydraPlaynite.Services
             this.logger = logger;
         }
 
+        private readonly object cacheLock = new object();
+        private string cachedDatabaseSignature;
+        private List<HydraGameRecord> cachedGameRecords;
+
+        public int CacheHitCount { get; private set; }
+        public int DiskReadCount { get; private set; }
+
         public List<HydraGameRecord> LoadAllGames()
         {
-            return LoadGamesFromDirectories(GetCandidateDatabaseDirectories());
+            return LoadAllGamesFromDirectoriesCached(GetCandidateDatabaseDirectories());
+        }
+
+        /// <summary>
+        /// Lê os jogos dos diretórios do LevelDB reutilizando o cache em memória
+        /// sempre que a assinatura dos arquivos do banco não tiver sido alterada.
+        /// </summary>
+        public List<HydraGameRecord> LoadAllGamesFromDirectoriesCached(IEnumerable<string> databaseDirectories)
+        {
+            string currentSignature = GetDatabaseStateSignature(databaseDirectories);
+
+            lock (cacheLock)
+            {
+                if (cachedGameRecords != null &&
+                    string.Equals(cachedDatabaseSignature, currentSignature, StringComparison.Ordinal))
+                {
+                    CacheHitCount++;
+                    return new List<HydraGameRecord>(cachedGameRecords);
+                }
+            }
+
+            List<HydraGameRecord> freshRecords = LoadGamesFromDirectories(databaseDirectories);
+
+            lock (cacheLock)
+            {
+                cachedDatabaseSignature = currentSignature;
+                cachedGameRecords = freshRecords;
+                DiskReadCount++;
+                return new List<HydraGameRecord>(freshRecords);
+            }
+        }
+
+        public void InvalidateCache()
+        {
+            lock (cacheLock)
+            {
+                cachedDatabaseSignature = null;
+                cachedGameRecords = null;
+            }
         }
 
         /// <summary>

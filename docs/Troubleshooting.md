@@ -14,15 +14,13 @@ On purpose. Playnite already has native plugins for Steam, Epic, GOG, and emulat
 
 Open the game once inside Hydra, pick the **PC version**, and check **Don't ask again**. You can also change this under **Properties → General → Discs** in Hydra.
 
-## Uninstalling doesn't finish or feels stuck
+## Installing or uninstalling via Playnite
 
-Hydra doesn't let external apps uninstall games silently, so Playnite opens Hydra for you to remove it there:
+Hydra doesn't expose silent install or uninstall commands to external apps, so Playnite shows a quick prompt and opens Hydra for you:
 
-* **Downloaded via Hydra:** click **Remove files** (or **Remove from library**).
-* **Added manually:** clear the executable path under **Properties → Locations → Clear**, or remove it from the library.
-* **Recomp games:** after removing the downloaded files, also remove the PC build under **Properties → General → Discs → Remove**.
-
-> If you enabled **Keep games marked as installed if their files still exist on disk**, Playnite will only mark the game as uninstalled once the files are actually deleted from your drive.
+* **Installing:** download the game or point to its `.exe` in Hydra. Playnite waits until the download finishes and marks the game as installed automatically.
+* **Uninstalling (default):** remove the game files in Hydra (or delete the folder manually). For **Recomp** games, also remove the PC build under **Properties → General → Discs → Remove**.
+* **Unlinking without deleting files:** if you enable **Mark as not installed when unlinked in Hydra** in settings, clearing the executable path (`Properties → Locations → Clear`) or removing the game from Hydra's library is enough to mark it as not installed in Playnite while keeping the files on disk.
 
 ## Playtime isn't syncing
 

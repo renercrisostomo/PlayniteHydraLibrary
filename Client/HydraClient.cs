@@ -7,10 +7,11 @@ using Playnite.SDK;
 namespace HydraPlaynite.Client
 {
     /// <summary>
-    /// Representa o cliente desktop do Hydra Launcher para abertura direta pelo Playnite.
+    /// Representa o cliente desktop do Hydra Launcher para abertura e encerramento pelo Playnite.
     /// </summary>
     public class HydraClient : LibraryClient
     {
+        private const int GracefulShutdownTimeoutMs = 3000;
         private readonly string iconPath;
 
         public HydraClient(string iconPath)
@@ -45,6 +46,48 @@ namespace HydraPlaynite.Client
                 return;
             }
             Process.Start("hydralauncher://");
+        }
+
+        public override void Shutdown()
+        {
+            Process[] processes = Process.GetProcessesByName("Hydra");
+            if (processes == null || processes.Length == 0)
+                return;
+
+            foreach (Process proc in processes)
+            {
+                try
+                {
+                    if (proc.HasExited)
+                        continue;
+
+                    if (proc.CloseMainWindow())
+                    {
+                        proc.WaitForExit(GracefulShutdownTimeoutMs);
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            foreach (Process proc in processes)
+            {
+                try
+                {
+                    if (!proc.HasExited)
+                    {
+                        proc.Kill();
+                    }
+                }
+                catch
+                {
+                }
+                finally
+                {
+                    try { proc.Dispose(); } catch { }
+                }
+            }
         }
 
         private static string FindHydraExecutable()

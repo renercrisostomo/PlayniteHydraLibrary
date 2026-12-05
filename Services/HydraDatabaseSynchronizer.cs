@@ -18,20 +18,17 @@ namespace HydraPlaynite.Services
         private readonly IPlayniteAPI api;
         private readonly Guid pluginId;
         private readonly HydraRepository repository;
-        private readonly HydraLocalizer localizer;
         private readonly ILogger logger;
 
         public HydraDatabaseSynchronizer(
             IPlayniteAPI api,
             Guid pluginId,
             HydraRepository repository,
-            HydraLocalizer localizer,
             ILogger logger)
         {
             this.api = api;
             this.pluginId = pluginId;
             this.repository = repository;
-            this.localizer = localizer;
             this.logger = logger;
         }
 
@@ -61,7 +58,7 @@ namespace HydraPlaynite.Services
                         if (!activeHydraRecordsByKey.TryGetValue(game.GameId, out record))
                         {
                             bool removedChanged = false;
-                            removedChanged |= SyncInstallationStateForRemovedHydraGame(game, settings.KeepInstalledIfFilesExistOnDisk);
+                            removedChanged |= SyncInstallationStateForRemovedHydraGame(game, settings.MarkUninstalledWhenUnlinkedInHydra);
                             removedChanged |= MigrateLegacyPluginActions(game);
 
                             if (removedChanged)
@@ -74,7 +71,7 @@ namespace HydraPlaynite.Services
 
                         bool changed = false;
 
-                        changed |= SyncInstallationState(game, record, settings.KeepInstalledIfFilesExistOnDisk);
+                        changed |= SyncInstallationState(game, record, settings.MarkUninstalledWhenUnlinkedInHydra);
                         changed |= SyncSource(game);
                         changed |= MigrateLegacyPluginActions(game);
 
@@ -129,15 +126,21 @@ namespace HydraPlaynite.Services
         /// <summary>
         /// Sincroniza o estado de instalação e limpa flags de desinstalação interrompidas caso não haja watcher ativo.
         /// </summary>
-        public static bool SyncInstallationState(Game game, HydraGameRecord record, bool keepInstalledIfFilesExistOnDisk = false)
+        public static bool SyncInstallationState(Game game, HydraGameRecord record, bool markUninstalledWhenUnlinkedInHydra = false)
         {
             bool changed = false;
             bool isInstalledInHydra = !string.IsNullOrWhiteSpace(record.ExecutablePath) && File.Exists(record.ExecutablePath);
-            bool effectiveInstalled = isInstalledInHydra || (keepInstalledIfFilesExistOnDisk && HasExecutablePresentOnDisk(game));
+            bool effectiveInstalled = isInstalledInHydra || (!markUninstalledWhenUnlinkedInHydra && HasExecutablePresentOnDisk(game));
 
             if (game.IsUninstalling && !HydraUninstallController.IsUninstallActive(game.Id))
             {
                 game.IsUninstalling = false;
+                changed = true;
+            }
+
+            if (game.IsInstalling && !HydraInstallController.IsInstallActive(game.Id))
+            {
+                game.IsInstalling = false;
                 changed = true;
             }
 
@@ -163,7 +166,7 @@ namespace HydraPlaynite.Services
         /// Por padrão marca como não instalado; se keepInstalledIfFilesExistOnDisk estiver ativo,
         /// mantém como instalado enquanto o executável existir no disco sem sincronizar metadados do Hydra.
         /// </summary>
-        public static bool SyncInstallationStateForRemovedHydraGame(Game game, bool keepInstalledIfFilesExistOnDisk = false)
+        public static bool SyncInstallationStateForRemovedHydraGame(Game game, bool markUninstalledWhenUnlinkedInHydra = false)
         {
             bool changed = false;
 
@@ -173,10 +176,16 @@ namespace HydraPlaynite.Services
                 changed = true;
             }
 
+            if (game.IsInstalling && !HydraInstallController.IsInstallActive(game.Id))
+            {
+                game.IsInstalling = false;
+                changed = true;
+            }
+
             if (!game.IsInstalled)
                 return changed;
 
-            if (keepInstalledIfFilesExistOnDisk && HasExecutablePresentOnDisk(game))
+            if (!markUninstalledWhenUnlinkedInHydra && HasExecutablePresentOnDisk(game))
             {
                 return changed;
             }

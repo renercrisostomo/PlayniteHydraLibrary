@@ -15,10 +15,9 @@ x86/
 *.suo
 *.sln.docstates
 
-# Local build scripts, packaged extensions and local test runner
+# Local build scripts and packaged extensions
 *.bat
 *.pext
-Tests/
 
 # OS files
 Thumbs.db

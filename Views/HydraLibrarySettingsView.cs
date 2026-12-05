@@ -46,7 +46,7 @@ namespace HydraPlaynite.Views
             root.Children.Add(CreateSettingCheckBox("LOCPlayniteHydra_LaunchViaHydraUri", "LaunchViaHydraUri"));
 
             root.Children.Add(CreateSettingCheckBox("LOCPlayniteHydra_AutoSyncPlaytime", "AutoSyncPlaytimeOnStartup"));
-            root.Children.Add(CreateSettingCheckBox("LOCPlayniteHydra_KeepInstalledIfFilesExist", "KeepInstalledIfFilesExistOnDisk"));
+            root.Children.Add(CreateSettingCheckBox("LOCPlayniteHydra_MarkUninstalledWhenUnlinked", "MarkUninstalledWhenUnlinkedInHydra"));
             root.Children.Add(CreateSettingCheckBox("LOCPlayniteHydra_UpdateExistingOnRefresh", "UpdateExistingGamesOnRefresh"));
             root.Children.Add(CreateRestoreDefaultsButton());
             root.Children.Add(CreateTroubleshootingLink());
@@ -141,7 +141,8 @@ namespace HydraPlaynite.Views
 
             return checkBox;
         }
-
+
+
 
         private Button CreateRestoreDefaultsButton()
         {
